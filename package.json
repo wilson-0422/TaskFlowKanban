@@ -1,0 +1,22 @@
+{
+  "name": "taskflow-kanban",
+  "version": "1.0.0",
+  "description": "TaskFlowKanban - Kanban-style project management tool with drag-drop boards, task tracking, team collaboration, and sprint management",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2",
+    "express-validator": "^7.2.0",
+    "morgan": "^1.10.0"
+  },
+  "keywords": ["kanban", "project-management", "task-tracking", "sprint"],
+  "license": "MIT"
+}

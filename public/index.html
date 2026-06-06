@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlowKanban - 看板项目管理</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <div v-if="loading" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <p>加载中...</p>
+      </div>
+
+      <template v-else-if="!currentUser">
+        <login-form @login-success="handleLoginSuccess"></login-form>
+      </template>
+
+      <template v-else>
+        <nav-bar
+          :user="currentUser"
+          :current-view="currentView"
+          @navigate="navigate"
+          @logout="handleLogout"
+        ></nav-bar>
+
+        <div class="main-container">
+          <board-view
+            v-if="currentView === 'boards'"
+            @select-board="selectBoard"
+            @create-board="createBoard"
+          ></board-view>
+
+          <div
+            v-else-if="currentView === 'board-detail'"
+            class="board-detail-view"
+          >
+            <div class="board-header-bar">
+              <button class="btn btn-back" @click="navigate('boards')">
+                ← 返回看板列表
+              </button>
+              <div class="board-header-info">
+                <h2>{{ selectedBoard.name }}</h2>
+                <span class="board-desc">{{ selectedBoard.description }}</span>
+              </div>
+              <div class="board-header-actions">
+                <button class="btn btn-primary" @click="showTaskForm = true">
+                  + 新建任务
+                </button>
+                <button class="btn btn-outline" @click="showSprintModal = true">
+                  📋 Sprint管理
+                </button>
+                <button class="btn btn-outline" @click="showMemberModal = true">
+                  👥 成员管理
+                </button>
+              </div>
+            </div>
+
+            <div class="kanban-board">
+              <div
+                v-for="col in columns"
+                :key="col.id"
+                class="kanban-column"
+                @dragover.prevent
+                @drop="handleDrop($event, col.id)"
+              >
+                <div
+                  class="column-header"
+                  :style="{ borderTopColor: col.color }"
+                >
+                  <h3>{{ col.name }}</h3>
+                  <span class="column-count"
+                    >{{ getColumnTasks(col.id).length }}</span
+                  >
+                  <span v-if="col.wip_limit" class="wip-limit"
+                    >/{{ col.wip_limit }}</span
+                  >
+                </div>
+                <div class="column-tasks">
+                  <task-card
+                    v-for="task in getColumnTasks(col.id)"
+                    :key="task.id"
+                    :task="task"
+                    :draggable="true"
+                    @dragstart="handleDragStart($event, task)"
+                    @click="openTaskDetail(task)"
+                  ></task-card>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="currentView === 'users'" class="users-view">
+            <user-manage></user-manage>
+          </div>
+        </div>
+
+        <task-form
+          v-if="showTaskForm"
+          :board-id="selectedBoard.id"
+          :columns="columns"
+          :users="boardMembers"
+          :edit-task="editingTask"
+          @close="closeTaskForm"
+          @save="handleTaskSave"
+          @delete="handleTaskDelete"
+        ></task-form>
+
+        <task-detail-modal
+          v-if="detailTask"
+          :task="detailTask"
+          :columns="columns"
+          :users="boardMembers"
+          :current-user="currentUser"
+          @close="detailTask = null"
+          @update="handleTaskUpdate"
+          @delete="handleTaskDeleteFromDetail"
+          @add-comment="handleAddComment"
+        ></task-detail-modal>
+
+        <sprint-view
+          v-if="showSprintModal"
+          :board-id="selectedBoard.id"
+          @close="showSprintModal = false"
+        ></sprint-view>
+
+        <member-manage
+          v-if="showMemberModal"
+          :board-id="selectedBoard.id"
+          @close="showMemberModal = false"
+        ></member-manage>
+      </template>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/store.js"></script>
+    <script src="/js/components/NavBar.js"></script>
+    <script src="/js/components/LoginForm.js"></script>
+    <script src="/js/components/BoardView.js"></script>
+    <script src="/js/components/TaskCard.js"></script>
+    <script src="/js/components/TaskForm.js"></script>
+    <script src="/js/components/TaskDetailModal.js"></script>
+    <script src="/js/components/SprintView.js"></script>
+    <script src="/js/components/UserManage.js"></script>
+    <script src="/js/components/MemberManage.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>
